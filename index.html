@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>WhatsApp-Style Two-Person Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">Two-Person WhatsApp Chat</div>
+
+        <div class="chat-messages" id="messages"></div>
+
+        <form id="chat-form">
+            <select id="user-select">
+                <option value="1">VP</option>
+                <option value="2">Priyanka</option>
+            </select>
+            <input id="message-input" autocomplete="off" placeholder="Type a message..." />
+            <button>Send</button>
+        </form>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('message-input');
+        const userSelect = document.getElementById('user-select');
+        const messages = document.getElementById('messages');
+
+        // Online avatar URLs
+        const avatars = {
+            1: "https://i.pravatar.cc/150?img=3",
+            2: "https://i.pravatar.cc/150?img=5"
+        };
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const msg = input.value.trim();
+            const user = userSelect.value;
+            if (msg) {
+                const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                socket.emit('chat message', { user, msg, timestamp });
+                input.value = '';
+            }
+        });
+
+        socket.on('chat message', (data) => {
+            const div = document.createElement('div');
+            div.classList.add('message');
+
+            const avatar = `<img src="${avatars[data.user]}" class="avatar">`;
+            const bubble = `<div class="bubble"><p>${data.msg}</p><span class="time">${data.timestamp}</span>
+    </div>`;
+
+            if (data.user === "1") {
+                div.classList.add('left');
+                div.innerHTML = avatar + bubble;
+            } else {
+                div.classList.add('right');
+                div.innerHTML = bubble + avatar;
+            }
+
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        });
+    </script>
+
+</body>
+
+</html>
